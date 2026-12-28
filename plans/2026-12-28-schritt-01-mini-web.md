@@ -2,17 +2,17 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Ordner `schritt-01-mini-web/` mit `index.html` („Hallo Welt") und eigenem Webserver auf nacktem Socket, Anleitung und Prüfskript — Browser auf `http://localhost:8000` zeigt die Seite.
+**Goal:** Ordner `schritt-01-mini-web/` mit `index.html` („Hallo Welt") und eigenem Webserver auf nacktem Socket, Anleitung und Prüfskript — läuft in der Lima-VM `minidocker` (Schritt 00); Browser auf dem Mac unter `http://localhost:8000` zeigt die Seite.
 
 **Architecture:** `server.py` trennt eine reine Funktion `antwort_bauen()` (Anfrage-Bytes rein → Antwort-Bytes raus, gut testbar) von der Socket-Schleife `starten()`. Jede Anfragezeile wird auf stdout geschrieben — das nutzt Schritt 02 später für `minidocker logs`.
 
-**Tech Stack:** Python 3.9+ Standardbibliothek (`socket`, `pathlib`, `unittest`), Bash, `curl`.
+**Tech Stack:** Python 3.12 Standardbibliothek (`socket`, `pathlib`, `unittest`), Bash, `curl`.
 
 **Spec:** `specs/2026-12-28-minidocker-design.md`
 
 ## Global Constraints
 
-- Python 3.9+ (System-Python macOS), nur Standardbibliothek, nichts installieren.
+- Läuft in der Lima-VM `minidocker` (Ubuntu 24.04), Python 3.12, nur Standardbibliothek, nichts installieren.
 - `index.html` ist reines „Hallo Welt", kein CSS.
 - Webserver: liest die Anfragezeile, liefert die Datei oder 404 — mehr nicht.
 - Kein `http.server`, nur `socket`.
@@ -87,7 +87,7 @@ def test_leere_anfrage_400(self):
 
 - [ ] **Step 2: Test laufen lassen** → FAIL (`starten` fehlt).
 
-- [ ] **Step 3: `starten` implementieren** — `socket.socket()`, `SO_REUSEADDR`, `bind(("127.0.0.1", port))`, `listen()`, Schleife: `accept` → `recv(65536)` → `antwort_bauen` → `sendall` → `close`. Startmeldung `Mini-Web läuft auf http://localhost:PORT  (Strg+C beendet)`. `__main__`: Port aus `sys.argv[1]`, `KeyboardInterrupt` → „Server beendet.", `OSError` beim `bind` → `Fehler: Port PORT ist schon belegt.` + `sys.exit(1)`.
+- [ ] **Step 3: `starten` implementieren** — `socket.socket()`, `SO_REUSEADDR`, `bind(("0.0.0.0", port))` (später hinter der Container-IP erreichbar), `listen()`, Schleife: `accept` → `recv(65536)` → `antwort_bauen` → `sendall` → `close`. Startmeldung `Mini-Web läuft auf http://localhost:PORT  (Strg+C beendet)`. `__main__`: Port aus `sys.argv[1]`, `KeyboardInterrupt` → „Server beendet.", `OSError` beim `bind` → `Fehler: Port PORT ist schon belegt.` + `sys.exit(1)`.
 
 - [ ] **Step 4: Tests laufen lassen** → 6 × OK.
 
@@ -111,7 +111,7 @@ def test_leere_anfrage_400(self):
 
 - [ ] **Step 3: `ANLEITUNG.md` schreiben** — Abschnitte: *Was machen wir?* · *Konzept im Klartext* (TCP-Socket und HTTP: „HTTP ist nur Text" — echte Anfrage und Antwort als Textblock zeigen) · *Was ist neu?* (alles — Dateiliste mit je einem Satz) · *Probier's aus* (Browser; `curl -v localhost:8000`; `printf 'GET / HTTP/1.0\r\n\r\n' | nc localhost 8000` — HTTP von Hand tippen; Seite ändern + neu laden; 404 provozieren) · *Prüfen* (`./pruefung.sh`) · *Weiter mit Schritt 02* (ein Satz Vorschau).
 
-- [ ] **Step 4: `README.md` schreiben** — Ein Absatz Ziel, Voraussetzungen (macOS, Python 3.9+), Tabelle der 6 Schritte aus der Spec (noch nicht gebaute mit ⬜), Hinweis „Was neu ist, zeigt im PR der zweite Commit".
+- [ ] **Step 4: `README.md` schreiben** — Ein Absatz Ziel, Voraussetzungen (Mac mit Lima, Schritt 00), Tabelle der Schritte 00–09 aus der Spec (noch nicht gebaute mit ⬜), Hinweis „Was neu ist, zeigt im PR der zweite Commit".
 
 - [ ] **Step 5: Commit** — `git add -A && git commit -m "Schritt 01: Prüfskript, Anleitung, README"`
 
